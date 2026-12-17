@@ -26,11 +26,6 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
       - run: gradle -p android :app:assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: classifier-operator-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
       - run: gradle -p android :app:assembleDebugAndroidTest
       - uses: actions/setup-python@v5
         with:
@@ -51,10 +46,3 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash android/capture-showcase.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-showcase-screenshot
-          path: |
-            android/showcase.png
-            android/showcase-grid.png
-          if-no-files-found: error
