@@ -1,0 +1,1 @@
+SUBSYSTEM=="tty", KERNEL=="ttyAMA0", SYMLINK+="serial0"

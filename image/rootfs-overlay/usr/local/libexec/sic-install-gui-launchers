@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Install non-privileged GUI launchers into the current user's home (or skel).
+# Existing files, including symbolic links, are never overwritten.
+set -euo pipefail
+target="${1:-$HOME}"
+[[ -d "$target" ]] || { echo "Not a directory: $target" >&2; exit 1; }
+umask 022
+write_launcher() {
+    local file="$target/$1"
+    if [[ -e "$file" || -L "$file" ]]; then
+        echo "Preserving $file"
+        return
+    fi
+    (set -C; cat > "$file")
+    chmod 0755 "$file"
+    echo "Created $file"
+}
+write_launcher start-classifier-gui.sh <<'EOF'
+#!/bin/sh
+set -eu
+# Production-facing GUI is a viewer/controller of the already-running sorter.
+exec "/opt/small-item-classifier/current/.venv/bin/small-item-operator" \
+    --config /etc/small-item-classifier/config.yaml \
+    --snapshot /run/small-item-classifier/remote-preview.jpg "$@"
+EOF
+
+write_launcher start-classifier-lighting.sh <<'EOF'
+#!/bin/sh
+set -eu
+# Lighting is now controlled through the service-owned operator interface.
+exec "/opt/small-item-classifier/current/.venv/bin/small-item-operator" \
+    --config /etc/small-item-classifier/config.yaml \
+    --snapshot /run/small-item-classifier/remote-preview.jpg "$@"
+EOF
+
+write_launcher start-classifier-monitor.sh <<'EOF'
+#!/bin/sh
+set -eu
+# Read service-owned snapshots without opening the camera or LED SPI device.
+exec "/opt/small-item-classifier/current/.venv/bin/small-item-operator" \
+    --config /etc/small-item-classifier/config.yaml \
+    --snapshot /run/small-item-classifier/remote-preview.jpg "$@"
+EOF

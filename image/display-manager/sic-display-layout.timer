@@ -1,0 +1,11 @@
+[Unit]
+Description=Check local display hotplug and late DisplayLink providers
+PartOf=lightdm.service
+
+[Timer]
+OnActiveSec=3s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=lightdm.service

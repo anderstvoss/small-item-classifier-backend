@@ -1,0 +1,8 @@
+[Unit]
+Description=Check GitHub for a classifier update (never installs automatically)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/classifier-update check

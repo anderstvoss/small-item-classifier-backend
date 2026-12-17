@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "name": "Example color sorting (calibrate before motor actuation)",
+  "region": {
+    "shape": "ellipse",
+    "bounds": [
+      160,
+      120,
+      300,
+      240
+    ],
+    "margin_px": 8,
+    "reference_size": [
+      640,
+      480
+    ]
+  },
+  "thresholds": {
+    "min_saturation": 55,
+    "min_value": 45,
+    "min_area": 16,
+    "max_area_fraction": 0.1,
+    "min_concentration": 0.72,
+    "max_hue_distance": 14,
+    "min_dominance_ratio": 1.6,
+    "open_kernel": 1,
+    "close_kernel": 3,
+    "max_center_distance_fraction": 0.65,
+    "distance_weight": 0.5,
+    "expected_center": [
+      0.5,
+      0.5
+    ]
+  },
+  "colors": [
+    {
+      "id": 1,
+      "label": "red",
+      "hue": 0,
+      "hue_tolerance": 9
+    },
+    {
+      "id": 2,
+      "label": "green",
+      "hue": 62,
+      "hue_tolerance": 12
+    }
+  ],
+  "bins": [
+    {
+      "id": 0,
+      "name": "Reject"
+    },
+    {
+      "id": 1,
+      "name": "Bin 1"
+    },
+    {
+      "id": 2,
+      "name": "Bin 2"
+    }
+  ],
+  "routes": {
+    "1": 1,
+    "2": 2
+  },
+  "reject_bin": 0,
+  "lighting": {
+    "enabled": true,
+    "rgb": [
+      2,
+      2,
+      2
+    ],
+    "pixel_count": 12,
+    "settle_ms": 250,
+    "editor": {
+      "hue_deg": 0,
+      "saturation_pct": 0,
+      "value_pct": 10.74,
+      "brightness_pct": 7.21
+    }
+  }
+}

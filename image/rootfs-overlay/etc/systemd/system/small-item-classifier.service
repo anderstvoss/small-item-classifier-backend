@@ -1,0 +1,33 @@
+[Unit]
+Description=Small Item Classifier (headless UART/camera appliance)
+After=small-item-boot-ok.service small-item-updater-recover.service
+Requires=small-item-boot-ok.service
+StartLimitIntervalSec=120
+StartLimitBurst=10
+
+[Service]
+Type=notify
+User=classifier
+Group=classifier
+SupplementaryGroups=video dialout spi
+ExecStart=/opt/small-item-classifier/current/.venv/bin/small-item-classifier --config /etc/small-item-classifier/config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=10
+RuntimeDirectory=small-item-classifier
+RuntimeDirectoryMode=0750
+TimeoutStartSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run /var/lib/small-item-classifier/datasets
+Environment=PYTHONUNBUFFERED=1
+Environment=SIC_READY_FILE=/run/small-item-classifier/classifier-ready.json
+Environment=SIC_PREVIEW_FILE=/run/small-item-classifier/remote-preview.jpg
+Environment=SIC_STATE_FILE=/run/small-item-classifier/operational-state.json
+Environment=SIC_CONTROL_SOCKET=/run/small-item-classifier/control.sock
+Environment=SIC_PREVIEW_FPS=30
+
+[Install]
+WantedBy=multi-user.target

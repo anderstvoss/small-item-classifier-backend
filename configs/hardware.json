@@ -1,0 +1,30 @@
+{
+  "board": "raspberry_pi_4",
+  "camera_connector": "CSI0_15_PIN",
+  "pi": {
+    "uart_tx_bcm": 14,
+    "uart_rx_bcm": 15,
+    "led_data_bcm": 10,
+    "boot_ok_bcm": 23,
+    "wake_bcm": 3,
+    "shutdown_bcm": 17
+  },
+  "mcu_board": "feather_esp32_v2",
+  "mcu_pin_overrides": {
+    "feather_esp32_v2": {
+      "boot_ok": 27,
+      "wake": 33,
+      "shutdown": 32
+    },
+    "pico_rp2040": {
+      "boot_ok": 2,
+      "wake": 3,
+      "shutdown": 4
+    },
+    "feather_rp2040": {
+      "boot_ok": 7,
+      "wake": 8,
+      "shutdown": 9
+    }
+  }
+}

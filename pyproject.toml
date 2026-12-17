@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "small-item-classifier"
+version = "0.2.0"
+description = "Raspberry Pi small-item classifier and standalone desktop vision test bench"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.24", "opencv-python-headless>=4.7", "pyserial>=3.5", "PyYAML>=6"]
+
+[project.optional-dependencies]
+train = ["torch>=2.2", "torchvision>=0.17", "scikit-learn>=1.3", "onnx>=1.15", "onnxruntime>=1.17"]
+train-classical = ["scikit-learn>=1.3"]
+train-neural = ["torch>=2.2", "torchvision>=0.17", "onnx>=1.15", "onnxruntime>=1.17"]
+onnx = ["onnxruntime>=1.17"]
+pi = ["picamera2>=0.3", "gpiod>=2.0", "spidev>=3.6"]
+desktop = ["Pillow>=10"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+small-item-classifier = "small_item_classifier.runtime:main"
+small-item-calibrate = "small_item_classifier.calibrate:main"
+small-item-diagnose = "small_item_classifier.diagnose:main"
+small-item-desktop = "small_item_classifier.desktop:main"
+small-item-operator = "small_item_classifier.operator_gui:main"
+small-item-led-test = "small_item_classifier.led_test:main"
+small-item-simulator = "small_item_classifier.android_simulator:main"
+small-item-train = "small_item_classifier.train_dataset:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/small-item-classifier/capture-replay" = ["configs/capture-replay/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

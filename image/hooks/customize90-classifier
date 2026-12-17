@@ -1,0 +1,103 @@
+#!/bin/bash
+# rpi-image-gen customize hook; argument 1 is target rootfs.
+set -euo pipefail
+# The upstream hook is also callable separately; use normal target permissions.
+umask 022
+root="$1"
+app="$root/opt/classifier-app"
+test -f "$app/pyproject.toml"
+# Image seed becomes a versioned release. Future updates never overwrite it.
+chroot "$root" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  git ca-certificates python3-venv python3-pip python3-setuptools python3-wheel \
+  python3-numpy python3-opencv python3-serial python3-yaml python3-libgpiod \
+  python3-picamera2 python3-spidev xserver-xorg xinit openbox xterm openssh-server \
+  python3-tk python3-pil.imagetk xfonts-base x11-xserver-utils usbutils \
+  tint2 pcmanfm dbus-x11 iproute2 v4l-utils gpiod raspi-utils-core
+# A consistent minimal desktop for local, VNC and xrdp Openbox sessions.
+cat > "$root/etc/xdg/openbox/menu.xml" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="Classifier desktop">
+    <item label="Classifier GUI (live video, sorting and development)"><action name="Execute"><command>/opt/small-item-classifier/current/.venv/bin/small-item-operator --config /etc/small-item-classifier/config.yaml --snapshot /run/small-item-classifier/remote-preview.jpg</command></action></item>
+    <item label="Terminal"><action name="Execute"><command>xterm</command></action></item>
+    <item label="File manager"><action name="Execute"><command>pcmanfm</command></action></item>
+    <separator/>
+    <item label="Log out"><action name="Exit"/></item>
+  </menu>
+</openbox_menu>
+EOF
+printf '\n# Classifier desktop taskbar\ntint2 &
+# Single GUI in the logged-in Openbox session; camera remains owned by systemd.
+ /opt/small-item-classifier/current/.venv/bin/small-item-operator --config /etc/small-item-classifier/config.yaml --snapshot /run/small-item-classifier/remote-preview.jpg &\n' >> "$root/etc/xdg/openbox/autostart"
+# The panel and right-click menu do not start a second camera or MCU process.
+if [[ -f "$app/install-displaylink.sh" ]]; then
+  chroot "$root" /bin/bash /opt/classifier-app/install-displaylink.sh
+  rm -f "$app/install-displaylink.sh"
+fi
+# Normal images start the graphical greeter. Headless builds keep manual startx.
+if [[ -f "$app/display-manager/install.sh" ]]; then
+  chroot "$root" /bin/bash /opt/classifier-app/display-manager/install.sh
+  rm -rf "$app/display-manager"
+else
+  chroot "$root" systemctl set-default multi-user.target
+fi
+chroot "$root" useradd --system --create-home --shell /usr/sbin/nologin classifier
+chroot "$root" usermod -a -G video,dialout,spi classifier
+# Physical console logs directly into a restricted operator UI, not the
+# camera-owning hardware service account.
+chroot "$root" useradd --create-home --user-group --shell /bin/bash classifier-ui
+chroot "$root" usermod -a -G classifier classifier-ui
+# The same scripts are inherited by newly created accounts; provision existing pi too.
+chroot "$root" /usr/local/libexec/sic-install-gui-launchers /etc/skel
+chroot "$root" runuser -u classifier-ui -- /usr/local/libexec/sic-install-gui-launchers
+if chroot "$root" getent passwd pi >/dev/null; then
+  chroot "$root" usermod -a -G classifier pi
+  chroot "$root" runuser -u pi -- /usr/local/libexec/sic-install-gui-launchers
+fi
+if [[ -d "$app/remote-access" ]]; then
+  chroot "$root" /bin/bash /opt/classifier-app/remote-access/install.sh
+  rm -rf -- "$app/remote-access"
+fi
+base="$root/opt/small-item-classifier"
+seed="$base/releases/image-seed"
+mkdir -p "$base/releases"
+test ! -e "$seed"
+mv "$app" "$seed"
+ln -s releases/image-seed "$base/current"
+chroot "$root" /usr/bin/python3 -m venv --system-site-packages \
+  /opt/small-item-classifier/releases/image-seed/.venv
+chroot "$root" /opt/small-item-classifier/current/.venv/bin/python -m pip \
+  install --no-deps --no-build-isolation /opt/small-item-classifier/current
+mkdir -p "$root/etc/small-item-classifier" "$root/var/lib/small-item-classifier/profiles" "$root/var/lib/small-item-classifier/datasets" "$root/var/lib/small-item-classifier/models"
+chroot "$root" chown classifier-ui:classifier /var/lib/small-item-classifier/profiles /var/lib/small-item-classifier/models
+chroot "$root" chmod 2775 /var/lib/small-item-classifier/profiles /var/lib/small-item-classifier/models
+chroot "$root" chown classifier:classifier /var/lib/small-item-classifier/datasets
+install -m 0644 "$seed/configs/sprinkles.yaml" "$root/etc/small-item-classifier/config.yaml"
+test -x "$root/usr/local/sbin/classifier-update"
+chroot "$root" systemctl enable small-item-boot-ok.service
+chroot "$root" systemctl enable small-item-updater-recover.service
+chroot "$root" systemctl enable small-item-classifier.service
+# Update-check timer is available but intentionally disabled until authentication
+# is provisioned. Application installation always requires explicit idle approval.
+
+# Normalize ownership after importing files from the build host.
+chroot "$root" chown -hR root:root /opt/small-item-classifier
+chroot "$root" chown -R root:root /etc/small-item-classifier
+chroot "$root" chown root:root /usr/local/sbin/classifier-update
+chroot "$root" chmod -R go-w /opt/small-item-classifier
+chroot "$root" chmod -R go-w /etc/small-item-classifier
+for unit in "$root"/etc/systemd/system/small-item-*; do
+  chown 0:0 "$unit"
+  chmod 0644 "$unit"
+done
+
+# Check actual service-user access before packaging.
+chroot "$root" runuser -u classifier -- test -w /var/lib/small-item-classifier/profiles
+chroot "$root" runuser -u classifier -- test -w /var/lib/small-item-classifier/datasets
+chroot "$root" runuser -u classifier -- /opt/small-item-classifier/current/.venv/bin/python -c '
+import numpy, cv2, serial, yaml, gpiod, spidev
+import tkinter
+from PIL import Image, ImageTk
+import small_item_classifier
+print("Classifier user permissions and Python imports: OK")
+'

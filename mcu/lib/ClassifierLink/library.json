@@ -1,0 +1,9 @@
+{
+  "name": "ClassifierLink",
+  "version": "0.1.0",
+  "description": "UART classifier client independent of the sorting machine state machine",
+  "build": {"srcFilter": "+<*.cpp>"},
+  "dependencies": [{"owner": "bblanchon", "name": "ArduinoJson", "version": "7.4.3"}],
+  "frameworks": "*",
+  "platforms": "*"
+}

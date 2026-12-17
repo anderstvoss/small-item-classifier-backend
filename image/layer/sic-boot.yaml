@@ -1,0 +1,8 @@
+# METABEGIN
+# X-Env-Layer-Name: sic-boot
+# X-Env-Layer-Category: application
+# X-Env-Layer-Desc: Small Item Classifier UART and GPIO boot configuration
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: rpi-boot-firmware
+# METAEND
+---

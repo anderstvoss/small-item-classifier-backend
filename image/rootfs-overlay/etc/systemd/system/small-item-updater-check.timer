@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic classifier GitHub revision checks
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=12h
+Persistent=true
+Unit=small-item-updater-check.service
+
+[Install]
+WantedBy=timers.target

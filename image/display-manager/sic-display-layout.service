@@ -1,0 +1,11 @@
+[Unit]
+Description=Reconcile connected Xorg displays on the local LightDM seat
+PartOf=lightdm.service
+
+[Service]
+Type=oneshot
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/run/lightdm/root/:0
+ExecStart=/usr/local/sbin/sic-display-layout
+TimeoutStartSec=15s
+Nice=10

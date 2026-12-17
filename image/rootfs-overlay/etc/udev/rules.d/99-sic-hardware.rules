@@ -1,0 +1,3 @@
+# Appliance hardware access (no dependency on raspberrypi-sys-mods).
+SUBSYSTEM=="spidev", KERNEL=="spidev0.*", GROUP="spi", MODE="0660"
+SUBSYSTEM=="tty", KERNEL=="ttyAMA*|ttyS*", PROGRAM=="/usr/local/libexec/sic-serial-alias %k", RESULT=="serial0", SYMLINK+="serial0", GROUP="dialout", MODE="0660"

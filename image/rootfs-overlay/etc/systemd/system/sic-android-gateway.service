@@ -1,0 +1,27 @@
+[Unit]
+Description=Small Item Classifier Android development gateway
+After=network.target small-item-classifier.service
+
+[Service]
+Type=simple
+User=classifier
+Group=classifier
+EnvironmentFile=/etc/small-item-classifier/android-gateway.env
+ExecStart=/opt/small-item-classifier/current/.venv/bin/python -m small_item_classifier.android_gateway --enable-dev --dual-transport --usb-no-token
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+ReadWritePaths=/var/lib/small-item-classifier/android-dev
+Nice=10
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

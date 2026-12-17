@@ -1,0 +1,3 @@
+# Generated from configs/hardware.json; consumed by systemd EnvironmentFile
+CLASSIFIER_BOOT_OK_GPIO=23
+CLASSIFIER_GPIOCHIP=/dev/gpiochip0

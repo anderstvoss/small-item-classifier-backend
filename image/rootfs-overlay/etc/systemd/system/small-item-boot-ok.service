@@ -1,0 +1,16 @@
+[Unit]
+Description=Assert BOOT_OK once Linux has reached multi-user mode
+After=systemd-user-sessions.service
+Before=small-item-classifier.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/small-item-boot-ok
+ExecStart=/opt/small-item-classifier/current/.venv/bin/python -m small_item_classifier.boot_ok
+User=root
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=2
+
+[Install]
+WantedBy=multi-user.target

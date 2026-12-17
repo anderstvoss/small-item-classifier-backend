@@ -1,0 +1,15 @@
+{
+  "repo_url": "https://github.com/anderstvoss/small-item-classifier-backend.git",
+  "ref": "refs/heads/main",
+  "auth": "git",
+  "token_file": null,
+  "root": "/opt/small-item-classifier",
+  "state_file": "/var/lib/small-item-classifier/update-state.json",
+  "service": "small-item-classifier.service",
+  "ready_file": "/run/small-item-classifier/classifier-ready.json",
+  "app_config": "/etc/small-item-classifier/config.yaml",
+  "python": "/usr/bin/python3",
+  "ready_timeout_s": 90,
+  "keep_releases": 3,
+  "install_dependencies": false
+}

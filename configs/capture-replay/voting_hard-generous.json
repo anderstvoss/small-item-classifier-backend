@@ -1,0 +1,91 @@
+{
+  "format": "sic-profile-v1",
+  "name": "Experimental hard voting — generous",
+  "config": {
+    "camera": {
+      "backend": "usb",
+      "device": 0,
+      "pixel_format": null,
+      "width": 640,
+      "height": 480,
+      "fps": 30,
+      "exposure_us": null,
+      "analogue_gain": null,
+      "colour_gains": null
+    },
+    "roi": [
+      280,
+      100,
+      230,
+      250
+    ],
+    "serial": {
+      "port": "/dev/serial0",
+      "baud": 115200,
+      "heartbeat_s": 1,
+      "protocol": "byte"
+    },
+    "lighting": {
+      "enabled": true,
+      "rgb": [
+        2,
+        2,
+        2
+      ],
+      "pixel_count": 12,
+      "settle_ms": 250,
+      "editor": {
+        "hue_deg": 0.0,
+        "saturation_pct": 0.0,
+        "value_pct": 10.74,
+        "brightness_pct": 7.21
+      }
+    },
+    "classifier": {
+      "backend": "classical",
+      "model": "voting_hard-model.json",
+      "model_sha256": "eb50e08ade97aed786074c61b5d90d0b4d35535dbf13f104886f474b8e701d81",
+      "threshold": 0.8,
+      "classes": [
+        {
+          "id": 1,
+          "label": "Blue / Purple"
+        },
+        {
+          "id": 2,
+          "label": "Pink / Orange"
+        },
+        {
+          "id": 3,
+          "label": "Yellow"
+        },
+        {
+          "id": 4,
+          "label": "Green"
+        }
+      ],
+      "model_reference_size": [
+        640,
+        480
+      ]
+    },
+    "foreground_guard": {
+      "min_saturation": 50,
+      "min_value": 190,
+      "component_min_area": 750,
+      "min_area": 2500,
+      "max_area": 5900,
+      "min_side": 45,
+      "max_side": 100,
+      "open_kernel": 3,
+      "close_kernel": 5
+    }
+  },
+  "color_sort": null,
+  "model_training_roi": [
+    280,
+    100,
+    230,
+    250
+  ]
+}

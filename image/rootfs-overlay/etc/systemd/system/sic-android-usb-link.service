@@ -1,0 +1,16 @@
+[Unit]
+Description=Maintain authorized Android USB reverse link
+After=sic-android-gateway.service
+Wants=sic-android-gateway.service
+
+[Service]
+Type=simple
+User=pi
+EnvironmentFile=/etc/small-item-classifier/android-usb.env
+ExecStart=/bin/sh /usr/local/bin/sic-android-usb-link
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

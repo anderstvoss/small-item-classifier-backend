@@ -1,0 +1,84 @@
+name: MCU C++ firmware and simulated UART
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mcu/**"
+      - "src/small_item_classifier/**"
+      - "configs/**"
+      - "pyproject.toml"
+      - ".github/workflows/mcu-ci.yaml"
+  pull_request:
+    paths:
+      - "mcu/**"
+      - "src/small_item_classifier/**"
+      - "configs/**"
+      - "pyproject.toml"
+      - ".github/workflows/mcu-ci.yaml"
+  workflow_dispatch:
+concurrency:
+  group: classifier-mcu-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  uart-sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native MCU hardware UART model + shared client
+        run: |
+          cmake -S mcu -B mcu/build -DCMAKE_BUILD_TYPE=Debug
+          cmake --build mcu/build --parallel
+      - name: Run C++ hardware UART/clock/GPIO simulator
+        run: ctest --test-dir mcu/build --output-on-failure
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pi replay dependencies
+        run: python -m pip install -e '.[dev]'
+      - name: 'End-to-end: compiled MCU client to Pi classifier via PTY'
+        env:
+          SIC_MCU_PEER: mcu/build/pi_mcu_peer
+        run: python -m pytest -q mcu/tests/test_pty_integration.py
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [feather_esp32_v2, pico_rp2040, feather_rp2040]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install platformio
+      - name: Cross-compile MCU reference firmware
+        run: pio run -d mcu -e ${{ matrix.board }}
+      # Verify compilation produced firmware without using GitHub Actions
+      # artifact storage. Builds are reproducible locally via PlatformIO.
+      - name: Verify MCU firmware outputs and print checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_dir="mcu/.pio/build/${{ matrix.board }}"
+          mapfile -d '' files < <(find "$build_dir" -maxdepth 1 -type f \( -name 'firmware.bin' -o -name 'firmware.uf2' -o -name 'firmware.elf' \) -print0)
+          if (( ${#files[@]} == 0 )); then
+            echo "::error::No firmware output generated for ${{ matrix.board }}"
+            exit 1
+          fi
+          printf 'Generated %s firmware file(s) for %s\n' "${#files[@]}" "${{ matrix.board }}"
+          sha256sum "${files[@]}"
+
+  arduino-ide-example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile Feather ESP32 V2 Arduino example
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32@3.3.0 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install ArduinoJson@7.4.3
+          arduino-cli compile --fqbn esp32:esp32:adafruit_feather_esp32_v2 mcu/examples/PiClassifierUART
+          arduino-cli compile --fqbn esp32:esp32:adafruit_feather_esp32_v2 mcu/examples/PiClassifierByteUART

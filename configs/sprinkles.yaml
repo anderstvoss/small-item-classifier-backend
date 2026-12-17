@@ -1,0 +1,54 @@
+# Project USB webcam baseline; validate RGB order and ROI on real hardware.
+camera:
+  backend: usb
+  device: /dev/v4l/by-id/usb-HD_Web_Camera_HD_Web_Camera_Ucamera001-video-index0
+  pixel_format: null  # optional FOURCC, e.g. MJPG
+  width: 640
+  height: 480
+  fps: 30
+  # CSI-only controls; keep null for USB, configure V4L2 controls separately:
+  exposure_us: null
+  analogue_gain: null
+  colour_gains: null  # [red_gain, blue_gain] disables automatic white balance
+roi: [120, 80, 400, 320]  # search window, NOT object bounding box
+classifier:
+  backend: localized_hsv
+  ordered_priority: true # new operator mode: full-frame object detect, first accepted hue
+  min_pixels: 80  # legacy global HSV backend only
+  min_area: 16
+  max_area_fraction: 0.10
+  open_kernel: 1
+  close_kernel: 3
+  expected_center: [0.5, 0.5]  # fractions of search ROI
+  max_center_distance_fraction: 0.65
+  distance_weight: 0.5
+  min_dominance_ratio: 1.6
+  min_saturation: 55
+  min_value: 45
+  min_concentration: 0.72
+  max_hue_distance: 14
+  classes:
+    - {id: 1, label: red, hue: 0}
+    - {id: 2, label: orange, hue: 15}
+    - {id: 3, label: yellow, hue: 30}
+    - {id: 4, label: green, hue: 62}
+    - {id: 5, label: blue, hue: 115}
+    - {id: 6, label: purple, hue: 145}
+    - {id: 7, label: pink, hue: 171}
+# Physical Pi 12-LED WS2812B ring via SPI0 MOSI/GPIO10 (level-shifted).
+# Set RGB under real lighting; recalibrate hue and exposure after changing.
+lighting:
+  enabled: true
+  rgb: [2, 2, 2]  # calibrated production illumination
+  pixel_count: 12
+  settle_ms: 250
+  editor:
+    hue_deg: 0.0
+    saturation_pct: 0.0
+    value_pct: 10.74
+    brightness_pct: 7.21
+serial:
+  port: /dev/serial0
+  baud: 115200
+  protocol: byte  # project ESP32 firmware; explicitly set json for legacy MCU clients
+  heartbeat_s: 1.0
